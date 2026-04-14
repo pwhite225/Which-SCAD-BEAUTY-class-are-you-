@@ -1,0 +1,423 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .quiz-wrap {
+    padding: 1.5rem 0;
+    max-width: 680px;
+    margin: 0 auto;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .progress-bar-bg { height: 4px; background: rgba(0,0,0,0.1); border-radius: 2px; margin-bottom: 2rem; }
+  .progress-bar-fill { height: 4px; background: #ec2fa6; border-radius: 2px; transition: width 0.4s ease; }
+  .question-label { font-size: 11px; font-weight: 700; color: #ec2fa6; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.5rem; font-family: 'Montserrat', sans-serif; }
+  .question-text { font-size: 19px; font-weight: 600; color: var(--color-text-primary); line-height: 1.4; margin-bottom: 1.5rem; font-family: 'Montserrat', sans-serif; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option-btn {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.1rem;
+    text-align: left;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--color-text-primary);
+    line-height: 1.5;
+    transition: border-color 0.15s, background 0.15s;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+  }
+  .option-btn:hover { border-color: #ec2fa6; background: var(--color-background-secondary); }
+  .option-btn.selected { border: 1.5px solid #ec2fa6; background: #fff0f9; color: #8a0050; }
+  .option-letter { display: inline-block; font-weight: 700; color: #ec2fa6; margin-right: 6px; font-family: 'Montserrat', sans-serif; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+  .nav-btn {
+    background: transparent;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 8px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    transition: background 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .nav-btn:hover { background: var(--color-background-secondary); }
+  .nav-btn.primary { background: linear-gradient(90deg, #ec2fa6, #f1594a); color: white; border: none; }
+  .nav-btn.primary:hover { background: linear-gradient(90deg, #d4279a, #e04a3d); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .q-counter { font-size: 12px; color: var(--color-text-secondary); font-family: 'Montserrat', sans-serif; font-weight: 500; }
+  .result-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem 1.75rem; margin-top: 1rem; }
+  .result-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, #ec2fa6, #f1594a);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 99px;
+    margin-bottom: 1rem;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .result-title { font-size: 22px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 0.75rem; line-height: 1.3; font-family: 'Montserrat', sans-serif; }
+  .result-desc { font-size: 14px; color: var(--color-text-secondary); line-height: 1.75; margin-bottom: 1.25rem; font-family: 'Montserrat', sans-serif; font-weight: 400; }
+  .result-traits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+  .trait-pill {
+    background: var(--color-background-secondary);
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 99px;
+    border: 0.5px solid var(--color-border-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .breakdown { margin-top: 1.25rem; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 1.25rem; }
+  .breakdown-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-family: 'Montserrat', sans-serif; }
+  .score-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .score-name { font-size: 12px; color: var(--color-text-secondary); width: 220px; flex-shrink: 0; font-family: 'Montserrat', sans-serif; font-weight: 500; }
+  .score-track { flex: 1; height: 5px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 3px; }
+  .restart-btn {
+    margin-top: 1.5rem;
+    background: transparent;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 9px 22px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .restart-btn:hover { background: var(--color-background-secondary); }
+  .intro-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ec2fa6;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .intro-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.25;
+    margin-bottom: 0.75rem;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .intro-title span { background: linear-gradient(90deg, #ec2fa6, #f1594a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .intro-sub { font-size: 14px; color: var(--color-text-secondary); line-height: 1.75; font-family: 'Montserrat', sans-serif; font-weight: 400; }
+  .start-btn {
+    margin-top: 1.5rem;
+    background: linear-gradient(90deg, #ec2fa6, #f1594a);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius-md);
+    padding: 12px 30px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .start-btn:hover { background: linear-gradient(90deg, #d4279a, #e04a3d); }
+  .class-icons { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+  .class-chip {
+    font-size: 11px;
+    font-weight: 600;
+    color: #ec2fa6;
+    background: #fff0f9;
+    border: 0.5px solid #f7aadc;
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-family: 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .scad-wordmark {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: 1.25rem;
+  }
+  .scad-wordmark span { color: #ec2fa6; }
+</style>
+
+<div class="quiz-wrap">
+  <div id="intro">
+    <div style="margin-bottom: 2rem;">
+      <div class="scad-wordmark">SCAD <span>BEAUTY</span></div>
+      <div class="intro-tag">Business of Beauty &amp; Fragrance</div>
+      <h1 class="intro-title">Which SCAD beauty<br><span>class are you?</span></h1>
+      <p class="intro-sub">Answer 15 questions to discover which course matches your creative personality, aesthetic instincts, and ambitions in the beauty world.</p>
+      <div class="class-icons">
+        <span class="class-chip">Beauty Through the Ages</span>
+        <span class="class-chip">Packaging &amp; Branding</span>
+        <span class="class-chip">Beauty &amp; Fragrance Marketing</span>
+        <span class="class-chip">Cosmetic Formulation</span>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">Take the quiz</button>
+  </div>
+
+  <div id="quiz-section" style="display:none;">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress"></div></div>
+    <div class="question-label" id="q-label"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-grid" id="options"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="back-btn" onclick="goBack()" disabled>Back</button>
+      <span class="q-counter" id="q-counter"></span>
+      <button class="nav-btn primary" id="next-btn" onclick="goNext()" disabled>Next</button>
+    </div>
+  </div>
+
+  <div id="result-section" style="display:none;"></div>
+</div>
+
+<script>
+const CLASSES = {
+  history:     { name: "Beauty Through the Ages", color: "#ec2fa6",
+    desc: "You are a storyteller at heart. You see beauty not as a trend but as a living archive — tracing lipstick pigments back to ancient Egypt and understanding why that matters today. This course dives into the cultural, social, and artistic forces that have shaped beauty rituals across civilizations.",
+    traits: ["Culturally curious", "Historically minded", "Analytical", "Big-picture thinker"] },
+  packaging:   { name: "Product Packaging & Branding Principles", color: "#f1594a",
+    desc: "You believe a product's exterior tells its story before it is even opened. You are drawn to the art of visual identity — how typography, material, and form come together to communicate luxury, playfulness, or purpose. This course is your design lab for beauty objects that stop people in their tracks.",
+    traits: ["Design-forward", "Detail-obsessed", "Brand-minded", "Visually driven"] },
+  marketing:   { name: "Beauty & Fragrance Marketing", color: "#f93387",
+    desc: "You understand that selling a scent means selling a feeling. You are fascinated by consumer psychology, trend forecasting, and the way campaigns shape culture. This course gives you the tools to build desire, loyalty, and narrative around beauty products in a competitive global market.",
+    traits: ["Trend-savvy", "Strategic", "People-focused", "Storyteller"] },
+  formulation: { name: "Cosmetic Formulation & Innovation", color: "#eb2d2d",
+    desc: "You want to know what is actually in the bottle. You are energized by ingredient lists, efficacy research, and the challenge of making beauty both high-performing and ethical. This course blends science and creativity to put you at the frontier of what is next in product development.",
+    traits: ["Science-minded", "Innovation-driven", "Ethical thinker", "Problem-solver"] }
+};
+
+const QUESTIONS = [
+  { q: "When you walk into a beauty store, what pulls your attention first?",
+    opts: [
+      { text: "A display card explaining the heritage or founding story of a brand", key: "history" },
+      { text: "A bottle or jar with a jaw-dropping shape or label design", key: "packaging" },
+      { text: "A limited-edition campaign or a bold seasonal theme", key: "marketing" },
+      { text: "The ingredients list on the back of the product", key: "formulation" }
+    ]},
+  { q: "Your dream project would be…",
+    opts: [
+      { text: "Writing a coffee-table book tracing the evolution of perfume through history", key: "history" },
+      { text: "Designing the packaging for a brand-new luxury skincare line", key: "packaging" },
+      { text: "Launching a viral campaign for a fragrance targeting Gen Z", key: "marketing" },
+      { text: "Developing a biotech serum that targets hyperpigmentation", key: "formulation" }
+    ]},
+  { q: "A friend asks for a beauty recommendation. You…",
+    opts: [
+      { text: "Tell them about the fascinating cultural origin of a classic product", key: "history" },
+      { text: "Recommend it partly based on how beautiful the packaging is", key: "packaging" },
+      { text: "Think about their lifestyle and suggest the brand that fits their aesthetic", key: "marketing" },
+      { text: "Check the ingredient list first to make sure it actually works", key: "formulation" }
+    ]},
+  { q: "If you could take one elective outside of beauty, it would be…",
+    opts: [
+      { text: "Art history or anthropology", key: "history" },
+      { text: "Graphic design or industrial design", key: "packaging" },
+      { text: "Consumer psychology or communications", key: "marketing" },
+      { text: "Chemistry or biology", key: "formulation" }
+    ]},
+  { q: "When a new beauty trend goes viral, your first instinct is to…",
+    opts: [
+      { text: "Research where the trend actually came from historically", key: "history" },
+      { text: "Notice how brands are visualizing it across packaging and displays", key: "packaging" },
+      { text: "Analyze who is driving it and how brands are positioning themselves", key: "marketing" },
+      { text: "Look up whether the products behind it are safe and effective", key: "formulation" }
+    ]},
+  { q: "The word that excites you most in the beauty industry is…",
+    opts: [
+      { text: "Heritage", key: "history" },
+      { text: "Aesthetic", key: "packaging" },
+      { text: "Audience", key: "marketing" },
+      { text: "Efficacy", key: "formulation" }
+    ]},
+  { q: "You are building your portfolio. Which project makes the cut?",
+    opts: [
+      { text: "A visual timeline of beauty rituals across five civilizations", key: "history" },
+      { text: "A rebrand of a cult-favorite beauty product with a new visual identity", key: "packaging" },
+      { text: "A 360° marketing strategy for a fragrance launch across three markets", key: "marketing" },
+      { text: "A concept for a clean, sustainable alternative to a best-selling formula", key: "formulation" }
+    ]},
+  { q: "Which museum exhibit would you visit first?",
+    opts: [
+      { text: "\"5,000 Years of Cosmetics: From Kohl to Contour\"", key: "history" },
+      { text: "\"Designed to Desire: The Art of Beauty Packaging\"", key: "packaging" },
+      { text: "\"Sold on Scent: How Fragrance Became a Lifestyle\"", key: "marketing" },
+      { text: "\"The Lab as Studio: Science Meets Beauty Innovation\"", key: "formulation" }
+    ]},
+  { q: "In a group project, you naturally take on the role of…",
+    opts: [
+      { text: "The researcher who digs deep into context and background", key: "history" },
+      { text: "The designer who visualizes the concept and makes it look stunning", key: "packaging" },
+      { text: "The strategist who maps the audience and shapes the pitch", key: "marketing" },
+      { text: "The developer who tests, refines, and optimizes the product", key: "formulation" }
+    ]},
+  { q: "The future of beauty that excites you most is…",
+    opts: [
+      { text: "A revival of forgotten ancient beauty rituals reimagined for modern life", key: "history" },
+      { text: "Fully sustainable, zero-waste packaging that is still incredibly beautiful", key: "packaging" },
+      { text: "Hyper-personalized beauty experiences built around individual identity", key: "marketing" },
+      { text: "Lab-grown ingredients and biotech formulas that outperform nature", key: "formulation" }
+    ]},
+  { q: "When you smell a fragrance you love, what is your first thought?",
+    opts: [
+      { text: "I wonder what culture or era this scent was inspired by", key: "history" },
+      { text: "The bottle and visual presentation must be just as beautiful", key: "packaging" },
+      { text: "Who is this made for — and how would I market it to them?", key: "marketing" },
+      { text: "What are the actual notes and molecules creating this effect?", key: "formulation" }
+    ]},
+  { q: "Your ideal beauty industry mentor would be someone who…",
+    opts: [
+      { text: "Has spent decades studying the intersection of beauty and world culture", key: "history" },
+      { text: "Has designed iconic packaging for top luxury beauty houses", key: "packaging" },
+      { text: "Has built and scaled a beauty brand from zero to cult status", key: "marketing" },
+      { text: "Holds patents in cosmetic chemistry and leads an R&D lab", key: "formulation" }
+    ]},
+  { q: "If you could attend any beauty industry event, you would choose…",
+    opts: [
+      { text: "A symposium on beauty traditions from Indigenous cultures around the world", key: "history" },
+      { text: "A packaging design competition judged by creative directors", key: "packaging" },
+      { text: "Beautycon or a major influencer-brand summit", key: "marketing" },
+      { text: "An ingredient innovation expo showcasing cutting-edge actives", key: "formulation" }
+    ]},
+  { q: "When you see a beauty ad that does not work, you think…",
+    opts: [
+      { text: "It feels disconnected from any cultural meaning or authenticity", key: "history" },
+      { text: "The visual identity is inconsistent and the design feels generic", key: "packaging" },
+      { text: "They clearly do not understand their target consumer", key: "marketing" },
+      { text: "The product claims are vague — what is actually in this?", key: "formulation" }
+    ]},
+  { q: "In ten years, your dream title is…",
+    opts: [
+      { text: "Beauty curator or cultural consultant for a global heritage brand", key: "history" },
+      { text: "Creative director of packaging at a prestige beauty house", key: "packaging" },
+      { text: "Chief marketing officer of a fragrance brand with a cult following", key: "marketing" },
+      { text: "Head of product innovation at a leading cosmetic lab", key: "formulation" }
+    ]}
+];
+
+const letters = ["A","B","C","D"];
+let current = 0;
+let answers = [];
+let selected = null;
+let shuffledOpts = [];
+
+function startQuiz() {
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQuestion();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  if (!shuffledOpts[current]) shuffledOpts[current] = shuffle(q.opts);
+  const opts = shuffledOpts[current];
+
+  document.getElementById('q-label').textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-counter').textContent = `${current + 1} / ${QUESTIONS.length}`;
+  document.getElementById('progress').style.width = `${(current / QUESTIONS.length) * 100}%`;
+
+  const grid = document.getElementById('options');
+  grid.innerHTML = '';
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[current] === opt.key ? ' selected' : '');
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick = () => selectOption(opt.key, btn);
+    grid.appendChild(btn);
+  });
+
+  selected = answers[current] || null;
+  document.getElementById('next-btn').disabled = !selected;
+  document.getElementById('back-btn').disabled = current === 0;
+  document.getElementById('next-btn').textContent = current === QUESTIONS.length - 1 ? 'See my results' : 'Next';
+}
+
+function selectOption(key, btn) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected = key;
+  answers[current] = key;
+  document.getElementById('next-btn').disabled = false;
+}
+
+function goNext() {
+  if (!selected) return;
+  if (current < QUESTIONS.length - 1) { current++; renderQuestion(); }
+  else showResult();
+}
+
+function goBack() {
+  if (current > 0) { current--; selected = answers[current] || null; renderQuestion(); }
+}
+
+function showResult() {
+  const tally = { history: 0, packaging: 0, marketing: 0, formulation: 0 };
+  answers.forEach(a => { if (a) tally[a]++; });
+  const winner = Object.entries(tally).sort((a,b) => b[1]-a[1])[0][0];
+  const cls = CLASSES[winner];
+  const total = QUESTIONS.length;
+
+  document.getElementById('quiz-section').style.display = 'none';
+  const rs = document.getElementById('result-section');
+  rs.style.display = 'block';
+  rs.innerHTML = `
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:11px;font-weight:700;color:#ec2fa6;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.5rem;font-family:'Montserrat',sans-serif;">Your result</div>
+      <div style="font-size:22px;font-weight:700;color:var(--color-text-primary);margin-bottom:0.25rem;font-family:'Montserrat',sans-serif;">You are...</div>
+    </div>
+    <div class="result-card">
+      <div class="result-badge">SCAD Beauty — Business of Beauty &amp; Fragrance</div>
+      <div class="result-title">${cls.name}</div>
+      <div class="result-desc">${cls.desc}</div>
+      <div class="result-traits">${cls.traits.map(t=>`<span class="trait-pill">${t}</span>`).join('')}</div>
+      <div class="breakdown">
+        <div class="breakdown-label">Your full breakdown</div>
+        ${Object.entries(tally).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`
+          <div class="score-row">
+            <div class="score-name">${CLASSES[k].name}</div>
+            <div class="score-track"><div class="score-fill" style="width:${Math.round((v/total)*100)}%;background:${CLASSES[k].color};"></div></div>
+            <div style="font-size:12px;color:var(--color-text-secondary);min-width:28px;text-align:right;font-family:'Montserrat',sans-serif;font-weight:500;">${Math.round((v/total)*100)}%</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restartQuiz()">Retake the quiz</button>
+  `;
+}
+
+function restartQuiz() {
+  current = 0; answers = []; selected = null; shuffledOpts = [];
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQuestion();
+}
+</script>
